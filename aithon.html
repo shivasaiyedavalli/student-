@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Campus Assistant</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      /* Studying background */
+      background: url("https://images.unsplash.com/photo-1529070538774-1843cb3265df?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80") no-repeat center center fixed;
+      background-size: cover;
+      overflow: hidden;
+    }
+
+    .chat-container {
+      width: 600px;
+      height: 700px;
+      background: rgba(255, 255, 255, 0.95); /* semi-transparent for readability */
+      border-radius: 15px;
+      box-shadow: 0px 6px 15px rgba(0,0,0,0.4);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 5;
+    }
+
+    .chat-header {
+      background: #2c3e50;
+      color: white;
+      padding: 15px 20px;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .chat-header img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: white;
+      padding: 3px;
+    }
+
+    .chat-box {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      font-size: 16px;
+    }
+
+    .message {
+      margin: 12px 0;
+      padding: 12px 15px;
+      border-radius: 10px;
+      max-width: 75%;
+    }
+
+    .user-message {
+      background: #3498db;
+      color: white;
+      align-self: flex-end;
+    }
+
+    .bot-message {
+      background: #ecf0f1;
+      align-self: flex-start;
+    }
+
+    .chat-input {
+      display: flex;
+      border-top: 1px solid #ddd;
+    }
+
+    .chat-input input {
+      flex: 1;
+      border: none;
+      padding: 15px;
+      font-size: 16px;
+    }
+
+    .chat-input button {
+      background: #2c3e50;
+      color: white;
+      border: none;
+      padding: 15px 20px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    /* Floating background icons */
+    .bg-icon {
+      position: absolute;
+      width: 90px;
+      opacity: 0.12;
+      animation: float 8s ease-in-out infinite;
+      z-index: 1;
+    }
+
+    .book { top: 40px; left: 80px; animation-delay: 0s; }
+    .lightbulb { bottom: 80px; right: 100px; animation-delay: 2s; }
+    .pencil { top: 250px; right: 70px; animation-delay: 4s; }
+    .math { bottom: 250px; left: 60px; animation-delay: 6s; }
+
+    @keyframes float {
+      0%   { transform: translateY(0px); }
+      50%  { transform: translateY(-20px); }
+      100% { transform: translateY(0px); }
+    }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+      .chat-container {
+        width: 95%;
+        height: 80vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating background icons -->
+  <img src="https://cdn-icons-png.flaticon.com/512/29/29302.png" class="bg-icon book" alt="Book">
+  <img src="https://cdn-icons-png.flaticon.com/512/702/702797.png" class="bg-icon lightbulb" alt="Lightbulb">
+  <img src="https://cdn-icons-png.flaticon.com/512/685/685655.png" class="bg-icon pencil" alt="Pencil">
+  <img src="https://cdn-icons-png.flaticon.com/512/263/263115.png" class="bg-icon math" alt="Math">
+
+  <div class="chat-container">
+    <div class="chat-header">
+      <img src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Campus Logo">
+      <h2>Smart Campus Assistant</h2>
+    </div>
+    <div class="chat-box" id="chat-box"></div>
+    <div class="chat-input">
+      <input type="text" id="user-input" placeholder="Ask me about schedules, dining, library..." />
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    function sendMessage() {
+      let input = document.getElementById("user-input");
+      let message = input.value.trim();
+      if (message === "") return;
+
+      addMessage(message, "user");
+      input.value = "";
+
+      let response = getBotResponse(message);
+      setTimeout(() => addMessage(response, "bot"), 500);
+    }
+
+    function addMessage(text, sender) {
+      let chatBox = document.getElementById("chat-box");
+      let msg = document.createElement("div");
+      msg.classList.add("message", sender === "user" ? "user-message" : "bot-message");
+      msg.innerText = text;
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function getBotResponse(input) {
+      input = input.toLowerCase();
+
+      if (input.includes("schedule")) {
+        return "You can check class schedules on the university portal.";
+      } else if (input.includes("library")) {
+        return "The library is open from 8 AM to 10 PM. You can also access e-resources online.";
+      } else if (input.includes("dining")) {
+        return "Dining halls are open from 7 AM to 9 PM. Today's menu: Pizza, Salad, and Pasta.";
+      } else if (input.includes("facilities")) {
+        return "Campus facilities include gym, labs, sports complex, and study lounges.";
+      } else if (input.includes("administration") || input.includes("admin")) {
+        return "For administrative procedures, please visit the Admin Office (Mon-Fri, 9 AM - 5 PM).";
+      } else {
+        return "Sorry, I didn’t understand that. Please ask about schedules, facilities, dining, library, or administration.";
+      }
+    }
+  </script>
+</body>
+</html>
